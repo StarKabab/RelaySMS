@@ -16,7 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="https://StarKabab.github.io/relaysms/"><strong>🌐 Landing Page</strong></a> ·
   <a href="https://github.com/StarKabab/relaysms/releases/latest"><strong>📦 Download Latest APK</strong></a> ·
   <a href="#phone-only-installation-no-pc-required"><strong>📱 Phone Setup Guide</strong></a>
 </p>
