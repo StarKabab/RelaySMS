@@ -21,9 +21,6 @@
   <a href="#phone-only-installation-no-pc-required"><strong>📱 Phone Setup Guide</strong></a>
 </p>
 
-> **Tip:** Replace `StarKabab/relaysms` in this README and `docs/index.html` with your own GitHub username and repository name after publishing.
-
----
 
 ## Why RelaySMS?
 
