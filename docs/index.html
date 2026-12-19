@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RelaySMS — Private SMS-to-SMTP Forwarding for Android</title>
+    <meta
+      name="description"
+      content="RelaySMS forwards matching SMS messages directly to your SMTP server with encrypted local storage, custom templates, reboot recovery, and phone-only GitHub APK updates."
+    />
+    <meta name="theme-color" content="#0A666E" />
+    <link rel="icon" href="assets/relaysms-icon.jpg" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand">
+          <img src="assets/relaysms-icon.jpg" alt="RelaySMS icon" class="brand-icon" />
+          <span>RelaySMS</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#templates">Templates</a>
+          <a href="#install">Install</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href="https://github.com/YOUR_USERNAME/relaysms/releases/latest"
+            class="btn btn-primary btn-sm btn-hide-mobile"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Download APK
+          </a>
+          <button
+            type="button"
+            class="menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile">
+        <a href="#features">Features</a>
+        <a href="#templates">Templates</a>
+        <a href="#install">Phone Install Guide</a>
+        <a href="#privacy">Privacy &amp; Security</a>
+        <a href="#faq">FAQ</a>
+        <a
+          href="https://github.com/YOUR_USERNAME/relaysms/releases/latest"
+          class="btn btn-primary btn-sm"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Download Latest APK
+        </a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Direct SMTP · Zero Cloud Relays
+            </div>
+            <h1>
+              Forward SMS to email, <span class="accent">strictly on your terms</span>.
+            </h1>
+            <p class="hero-lead">
+              RelaySMS filters incoming texts on your Android phone, formats them with reusable
+              templates, and sends them straight to your own SMTP server—encrypted locally,
+              reliable after reboots, and updatable right from GitHub Releases.
+            </p>
+
+            <div class="hero-cta-row">
+              <a
+                href="https://github.com/YOUR_USERNAME/relaysms/releases/latest"
+                class="btn btn-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12" />
+                  <path d="m7 10 5 5 5-5" />
+                  <path d="M5 21h14" />
+                </svg>
+                Download Latest APK
+              </a>
+              <a href="#install" class="btn btn-secondary">Phone Install Guide</a>
+            </div>
+
+            <ul class="trust-chips" aria-label="Key assurances">
+              <li>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                AES-256-GCM SMTP Vault
+              </li>
+              <li>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="2" width="14" height="20" rx="2" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+                Android 7.0+ (No PC needed)
+              </li>
+              <li>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                Reboot &amp; Swipe Recovery
+              </li>
+            </ul>
+
+            <p class="repo-note">
+              Self-hosting? Swap <code>YOUR_USERNAME/relaysms</code> for your GitHub repo slug.
+            </p>
+          </div>
+
+          <div class="phone-stage" aria-hidden="true">
+            <div class="phone-glow"></div>
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div class="phone-topbar">
+                  <img src="assets/relaysms-icon.jpg" alt="" />
+                  <div>
+                    <strong>RelaySMS</strong>
+                    <span>SMS → SMTP Forwarding</span>
+                  </div>
+                </div>
+
+                <div class="mock-hero-card">
+                  <div class="mock-hero-head">
+                    <span class="mock-status">
+                      <span class="pulse-dot"></span>
+                      Forwarding Active
+                    </span>
+                    <span class="mock-switch"><i></i></span>
+                  </div>
+                  <p class="mock-hero-sub">Watching incoming SMS rules in the background</p>
+                  <div class="mock-pills">
+                    <span>SMTP Ready</span>
+                    <span>3 active rules</span>
+                    <span>2 emails</span>
+                  </div>
+                </div>
+
+                <div class="mock-card">
+                  <div class="mock-icon-box sent">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="3" width="20" height="8" rx="2" />
+                      <rect x="2" y="13" width="20" height="8" rx="2" />
+                      <line x1="6" y1="7" x2="6.01" y2="7" />
+                      <line x1="6" y1="17" x2="6.01" y2="17" />
+                    </svg>
+                  </div>
+                  <div class="mock-card-text">
+                    <strong>SMTP Connected</strong>
+                    <span>smtp.gmail.com:465</span>
+                  </div>
+                </div>
+
+                <div class="mock-card">
+                  <div class="mock-icon-box teal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                      <line x1="8" y1="13" x2="16" y2="13" />
+                    </svg>
+                  </div>
+                  <div class="mock-card-text">
+                    <strong>Email Templates</strong>
+                    <span>Default: Standard Detailed</span>
+                  </div>
+                </div>
+
+                <div class="mock-section-label">Recent Activity</div>
+
+                <div class="mock-log">
+                  <div>
+                    <strong>ACME-BANK</strong>
+                    <span>Bank OTP Alerts · just now</span>
+                  </div>
+                  <span class="badge-sent">SENT</span>
+                </div>
+
+                <div class="mock-log">
+                  <div>
+                    <strong>PROMO-SHOP</strong>
+                    <span>No matching rule · 4m ago</span>
+                  </div>
+                  <span class="badge-filtered">FILTERED</span>
+                </div>
+
+                <div class="mock-version">RelaySMS v1.0.x · GitHub Releases</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features" class="section section-alt">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-tag">Core Capabilities</span>
+            <h2>Built for private, always-on SMS forwarding</h2>
+            <p>
+              Everything needed to route OTPs, bank alerts, and delivery texts reliably—without
+              third-party servers or complicated desktop tooling.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card featured reveal">
+              <div class="icon-badge green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <h3>Privacy &amp; Encrypted Local SMTP</h3>
+              <p>
+                Your SMS text and mail credentials stay on your device and go directly from your
+                phone to your chosen SMTP server.
+              </p>
+              <ul class="feature-list">
+                <li>Android Keystore AES-256-GCM credential encryption</li>
+                <li>Excluded from Android cloud backup &amp; device transfer</li>
+                <li>SSL/TLS (465), STARTTLS (587), and plain (25) with strict TLS checks</li>
+              </ul>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="icon-badge">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+              </div>
+              <h3>Keyword Rules &amp; Sender Filters</h3>
+              <p>
+                Forward only the messages that matter, with separate rules for work, banking, and
+                family alerts.
+              </p>
+              <ul class="feature-list">
+                <li>4 match modes: Any, All, Exact Text, or Forward All</li>
+                <li>Optional sender filters &amp; case-sensitivity toggle</li>
+                <li>Global or per-rule receiver email lists</li>
+              </ul>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="icon-badge cyan">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="13" y2="17" />
+                </svg>
+              </div>
+              <h3>Reusable Email Templates</h3>
+              <p>
+                Keep subjects clean and message bodies structured for human reading or automated
+                inbox filters.
+              </p>
+              <ul class="feature-list">
+                <li>4 starter templates including OTP &amp; JSON Payload</li>
+                <li>Automatic JSON escaping for quotes &amp; newlines</li>
+                <li>Per-rule overrides or a single global default</li>
+              </ul>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="icon-badge">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+              </div>
+              <h3>Background &amp; Reboot Recovery</h3>
+              <p>
+                Stay running smoothly day and night, with automatic restarts after phone reboots,
+                app updates, and swipe-away dismissals.
+              </p>
+              <ul class="feature-list">
+                <li>Optional keep-alive foreground service</li>
+                <li>Auto-start on boot &amp; package replacement</li>
+                <li>Shortcuts to battery &amp; OEM autostart settings</li>
+              </ul>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="icon-badge green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v10" />
+                  <path d="m8 8 4 4 4-4" />
+                  <rect x="4" y="14" width="16" height="8" rx="2" />
+                </svg>
+              </div>
+              <h3>In-App GitHub Release Updates</h3>
+              <p>
+                Check for new APK builds right from the Home dashboard without setting up an app
+                store or granting install permissions.
+              </p>
+              <ul class="feature-list">
+                <li>Checks <code>api.github.com</code> for your public repo</li>
+                <li>Shows release notes &amp; installed vs. latest version</li>
+                <li>Opens validated release links in your browser</li>
+              </ul>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="icon-badge cyan">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+              </div>
+              <h3>Simulator, Logs &amp; Safe Editing</h3>
+              <p>
+                Verify everything before relying on it—simulate incoming SMS messages, retry failed
+                deliveries, and avoid losing edits by mistake.
+              </p>
+              <ul class="feature-list">
+                <li>Built-in <strong>Test Rules &amp; Forward</strong> simulator</li>
+                <li>SMTP connection check &amp; test email sender</li>
+                <li>Confirm-exit dialogs guard unsaved rules &amp; settings</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Template Previewer -->
+      <section id="templates" class="section">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-tag">Interactive Preview</span>
+            <h2>Format forwarded emails your way</h2>
+            <p>
+              Switch between RelaySMS’s four built-in starter templates and two sample messages to
+              preview the exact email output—including automatic JSON escaping.
+            </p>
+          </div>
+
+          <div class="sandbox-shell reveal">
+            <div class="sandbox-toolbar">
+              <div class="tab-group" role="tablist" aria-label="Starter email templates">
+                <button type="button" class="tab-btn" role="tab" aria-selected="true" data-template="standard">
+                  Standard Detailed
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-template="compact">
+                  Compact
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-template="otp">
+                  OTP / Verification
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-template="json">
+                  JSON Payload
+                </button>
+              </div>
+
+              <div class="sample-switcher">
+                <span class="sample-label">Sample SMS:</span>
+                <button type="button" class="sample-btn active" data-sample="otp">Bank OTP</button>
+                <button type="button" class="sample-btn" data-sample="delivery">Delivery</button>
+              </div>
+            </div>
+
+            <div class="sandbox-grid">
+              <div class="sandbox-pane">
+                <div class="pane-head">
+                  <span>Raw Template</span>
+                  <button type="button" class="copy-btn" id="copy-template-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="pane-body" id="template-raw"></pre>
+              </div>
+
+              <div class="sandbox-pane">
+                <div class="pane-head">
+                  <span>Rendered Email Output</span>
+                  <span class="badge-sent">READY</span>
+                </div>
+                <div class="email-meta">
+                  <div>
+                    <span>Subject</span>
+                    <strong id="rendered-subject"></strong>
+                  </div>
+                </div>
+                <pre class="pane-body" id="rendered-body"></pre>
+              </div>
+            </div>
+
+            <div class="token-strip" aria-label="Supported placeholders">
+              <strong>Tokens:</strong>
+              <span class="token-chip">{sender}</span>
+              <span class="token-chip">{body}</span>
+              <span class="token-chip">{rule}</span>
+              <span class="token-chip">{keywords}</span>
+              <span class="token-chip">{date}</span>
+              <span class="token-chip">{time}</span>
+              <span class="token-chip">{timestamp}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phone-Only Install & SMTP Presets -->
+      <section id="install" class="section section-alt">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-tag">Phone-Only Install</span>
+            <h2>Install &amp; update with zero PC required</h2>
+            <p>
+              GitHub Actions automatically builds and publishes a versioned APK on every push—just
+              download it straight from your phone’s browser.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card reveal">
+              <div class="step-num">1</div>
+              <h3>Open Latest Release</h3>
+              <p>
+                Tap <strong>Download APK</strong> above to open GitHub Releases on your phone and
+                grab <code>RelaySMS-v1.0.X.apk</code>.
+              </p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num">2</div>
+              <h3>Install the APK</h3>
+              <p>
+                Tap the downloaded file and allow your browser to install unknown apps if Android
+                asks. Existing installs upgrade seamlessly.
+              </p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num">3</div>
+              <h3>Grant Permissions</h3>
+              <p>
+                Enable <strong>SMS</strong> access to read incoming triggers and optional
+                <strong>Notifications</strong> (Android 13+) for delivery alerts.
+              </p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num">4</div>
+              <h3>Track Future Updates</h3>
+              <p>
+                Add your repo slug inside <strong>Home → App Updates</strong> to check for new
+                versions and open release notes anytime.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-panel reveal">
+            <div>
+              <h3>Quick SMTP Server Reference</h3>
+              <p>Switch providers to see the host, port, and security setting to enter in RelaySMS.</p>
+              <div class="tab-group" role="tablist" aria-label="SMTP provider presets">
+                <button type="button" class="tab-btn" role="tab" aria-selected="true" data-preset="gmail">
+                  Gmail
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-preset="outlook">
+                  Outlook
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-preset="custom">
+                  Custom SSL
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="preset-details">
+                <div class="preset-field">
+                  <span>Host</span>
+                  <strong id="preset-host">smtp.gmail.com</strong>
+                </div>
+                <div class="preset-field">
+                  <span>Port</span>
+                  <strong id="preset-port">465 / 587</strong>
+                </div>
+                <div class="preset-field" style="grid-column: span 2;">
+                  <span>Security</span>
+                  <strong id="preset-security">SSL/TLS or STARTTLS</strong>
+                </div>
+              </div>
+              <p id="preset-note" style="margin: 10px 0 0; font-size: 0.84rem; color: var(--text-muted);">
+                Turn on 2-Step Verification and use a 16-character Gmail App Password.
+              </p>
+            </div>
+          </div>
+
+          <div class="repo-bar reveal">
+            <div>
+              <strong>For Home → App Updates:</strong> enter your public GitHub repo slug in this format:
+              <code>YOUR_USERNAME/relaysms</code>
+            </div>
+            <button type="button" class="copy-btn" id="copy-repo-btn">
+              <span>Copy Format</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy & Security -->
+      <section id="privacy" class="section">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-tag">Privacy &amp; Transparency</span>
+            <h2>Least-privilege permissions. Direct delivery.</h2>
+            <p>
+              RelaySMS asks only for what it genuinely needs to match incoming texts and hand them
+              off directly to your mail server.
+            </p>
+          </div>
+
+          <div class="privacy-grid">
+            <div class="privacy-card reveal">
+              <h3>
+                <span class="status-icon ok" aria-hidden="true">✓</span>
+                What RelaySMS Uses
+              </h3>
+              <ul class="check-list">
+                <li>
+                  <span class="status-icon ok" aria-hidden="true">✓</span>
+                  <div><strong>RECEIVE_SMS</strong> — Listens for incoming SMS broadcasts locally to evaluate your rules.</div>
+                </li>
+                <li>
+                  <span class="status-icon ok" aria-hidden="true">✓</span>
+                  <div><strong>INTERNET &amp; ACCESS_NETWORK_STATE</strong> — Connects directly to your SMTP host and checks GitHub Releases on request.</div>
+                </li>
+                <li>
+                  <span class="status-icon ok" aria-hidden="true">✓</span>
+                  <div><strong>FOREGROUND_SERVICE_SPECIAL_USE</strong> — Keeps the optional user-enabled forwarding bridge active.</div>
+                </li>
+                <li>
+                  <span class="status-icon ok" aria-hidden="true">✓</span>
+                  <div><strong>RECEIVE_BOOT_COMPLETED &amp; POST_NOTIFICATIONS</strong> — Recovers after reboots and posts delivery alerts on Android 13+.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="privacy-card reveal">
+              <h3>
+                <span class="status-icon no" aria-hidden="true">×</span>
+                What RelaySMS Avoids
+              </h3>
+              <ul class="check-list">
+                <li>
+                  <span class="status-icon no" aria-hidden="true">×</span>
+                  <div><strong>No REQUEST_INSTALL_PACKAGES</strong> — Updates open safely in your browser instead of sideloading silently.</div>
+                </li>
+                <li>
+                  <span class="status-icon no" aria-hidden="true">×</span>
+                  <div><strong>No READ_SMS scraping</strong> — Only reacts to new incoming texts; never reads your old SMS inbox history.</div>
+                </li>
+                <li>
+                  <span class="status-icon no" aria-hidden="true">×</span>
+                  <div><strong>No cloud relay or telemetry</strong> — Zero analytics SDKs, zero ads, and no third-party forwarding servers.</div>
+                </li>
+                <li>
+                  <span class="status-icon no" aria-hidden="true">×</span>
+                  <div><strong>No QUERY_ALL_PACKAGES or storage access</strong> — Keeps your device footprint minimal and Play-policy friendly.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="honest-callout reveal">
+            <strong>Honest note about Android “Force stop”:</strong> Swiping RelaySMS out of Recents
+            schedules an automatic restart. However, tapping <strong>Force stop</strong> in Android
+            System Settings stops <em>any</em> Android app until you reopen it manually—that’s a
+            system-level security rule no app can bypass.
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section section-alt">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-tag">FAQ</span>
+            <h2>Quick answers</h2>
+          </div>
+
+          <div class="faq-list reveal">
+            <details class="faq-item">
+              <summary>Will updating the APK erase my rules or SMTP password?</summary>
+              <p>
+                No. Because the GitHub Actions workflow consistently signs builds using the
+                repository’s keystore, installing a newer <code>RelaySMS-v1.0.X.apk</code> upgrades
+                directly over your existing install while keeping all rules, templates, recipients,
+                logs, and encrypted SMTP settings intact.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Why does Gmail reject my regular password?</summary>
+              <p>
+                Google requires a <strong>16-character App Password</strong> for SMTP logins. Turn
+                on 2-Step Verification in your Google Account, generate an App Password for “Mail”,
+                and paste it into the RelaySMS <strong>SMTP</strong> tab.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>How do I make the in-app update checker work with my own fork?</summary>
+              <p>
+                Open <strong>Home → App Updates</strong>, tap <strong>Configure</strong>, and save
+                your public GitHub repository in <code>username/repo</code> format. Each build
+                published by the included GitHub Actions workflow creates a new Release tag that
+                RelaySMS detects automatically.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>How do I host this landing page on GitHub Pages?</summary>
+              <p>
+                In your GitHub repository, open <strong>Settings → Pages</strong>, set
+                <strong>Source</strong> to <strong>Deploy from a branch</strong>, select
+                <code>main</code> and the <code>/docs</code> folder, then save. No build step or
+                extra tools are needed.
+              </p>
+            </details>
+          </div>
+
+          <div class="cta-band reveal">
+            <h2>Ready to take control of your SMS relays?</h2>
+            <p>
+              Grab the latest versioned APK directly from GitHub Releases or explore the full setup
+              guide in the repository README.
+            </p>
+            <div class="cta-actions">
+              <a
+                href="https://github.com/YOUR_USERNAME/relaysms/releases/latest"
+                class="btn btn-white"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download Latest APK
+              </a>
+              <a
+                href="https://github.com/YOUR_USERNAME/relaysms"
+                class="btn btn-outline-light"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View on GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="brand">
+          <img src="assets/relaysms-icon.jpg" alt="" class="brand-icon" />
+          <span>RelaySMS</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/YOUR_USERNAME/relaysms/releases/latest" target="_blank" rel="noopener noreferrer">
+            Releases
+          </a>
+          <a href="https://github.com/YOUR_USERNAME/relaysms/actions" target="_blank" rel="noopener noreferrer">
+            Build Workflow
+          </a>
+          <a href="https://github.com/YOUR_USERNAME/relaysms#readme" target="_blank" rel="noopener noreferrer">
+            README
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
