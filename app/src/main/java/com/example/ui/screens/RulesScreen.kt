@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Person
@@ -67,6 +68,7 @@ fun RulesScreen(
     onEditRule: (ForwardingRuleEntity) -> Unit,
     onDeleteRule: (ForwardingRuleEntity) -> Unit,
     onToggleRule: (Long, Boolean) -> Unit,
+    onOpenTemplates: () -> Unit,
     onOpenSimulator: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -126,6 +128,24 @@ fun RulesScreen(
                             .weight(1f)
                             .testTag("rules_search_input"),
                     )
+                    Surface(
+                        onClick = onOpenTemplates,
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.testTag("rules_open_templates_button"),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(14.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Description,
+                                contentDescription = stringResource(R.string.templates_title),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
                     Surface(
                         onClick = onOpenSimulator,
                         shape = MaterialTheme.shapes.medium,

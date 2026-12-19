@@ -15,6 +15,7 @@ data class ForwardingRuleEntity(
     val caseSensitive: Boolean = false,
     val senderFilter: String = "",
     val subjectTemplate: String = "[SMS] From {sender} — {rule}",
+    val bodyTemplate: String = "",
     val useGlobalRecipients: Boolean = true,
     val customRecipientsCsv: String = "",
     val enabled: Boolean = true,
@@ -38,6 +39,16 @@ data class ForwardingRuleEntity(
             .filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
 }
+
+@Entity(tableName = "email_templates")
+data class EmailTemplateEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val subjectTemplate: String,
+    val bodyTemplate: String,
+    val isDefault: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis(),
+)
 
 @Entity(
     tableName = "recipients",

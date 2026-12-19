@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -49,20 +50,26 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.local.EmailTemplateEntity
 import com.example.data.local.ForwardingRuleEntity
 import com.example.data.model.EmailValidator
 import com.example.data.model.MatchMode
+import com.example.domain.RuleMatcher
 import com.example.ui.theme.MonoFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun RuleEditorSheet(
     existingRule: ForwardingRuleEntity?,
+    templates: List<EmailTemplateEntity>,
     activeGlobalRecipientCount: Int,
     onDismiss: () -> Unit,
     onSave: (ForwardingRuleEntity) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val defaultTemplate = remember(templates) {
+        templates.firstOrNull { it.isDefault } ?: templates.firstOrNull()
+    }
 
     var name by remember { mutableStateOf(existingRule?.name.orEmpty()) }
     var matchMode by remember { mutableStateOf(existingRule?.matchModeEnum ?: MatchMode.CONTAINS_ANY) }
@@ -70,8 +77,13 @@ fun RuleEditorSheet(
     var caseSensitive by remember { mutableStateOf(existingRule?.caseSensitive ?: false) }
     var senderFilter by remember { mutableStateOf(existingRule?.senderFilter.orEmpty()) }
     var subjectTemplate by remember {
-        mutableStateOf(existingRule?.subjectTemplate ?: "[SMS] From {sender} — {rule}")
+        mutableStateOf(
+            existingRule?.subjectTemplate
+                ?: defaultTemplate?.subjectTemplate
+                ?: RuleMatcher.DefaultSubjectTemplate,
+        )
     }
+    var bodyTemplate by remember { mutableStateOf(existingRule?.bodyTemplate.orEmpty()) }
     var useGlobalRecipients by remember { mutableStateOf(existingRule?.useGlobalRecipients ?: true) }
     var customEmails by remember {
         mutableStateOf(existingRule?.customRecipientsList.orEmpty())
@@ -248,13 +260,74 @@ fun RuleEditorSheet(
                 onValueChange = { subjectTemplate = it },
                 label = { Text(stringResource(R.string.rule_subject_template_label)) },
                 placeholder = { Text(stringResource(R.string.rule_subject_template_hint)) },
-                supportingText = { Text("Supports {sender} and {rule} placeholders") },
+                supportingText = { Text("Supports {sender}, {rule}, {keywords}, {date}, {time}") },
                 singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = MonoFontFamily),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("rule_subject_input"),
             )
+
+            if (templates.isNotEmpty()) {
+                Text(
+                    text = "Load from email template",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    templates.forEach { tpl ->
+                        AssistChip(
+                            onClick = {
+                                subjectTemplate = tpl.subjectTemplate
+                                bodyTemplate = tpl.bodyTemplate
+                            },
+                            label = { Text(tpl.name) },
+                            modifier = Modifier.testTag("rule_load_template_${tpl.id}"),
+                        )
+                    }
+                    if (bodyTemplate.isNotBlank()) {
+                        AssistChip(
+                            onClick = { bodyTemplate = "" },
+                            label = { Text("Use Default") },
+                        )
+                    }
+                }
+            }
+
+            OutlinedTextField(
+                value = bodyTemplate,
+                onValueChange = { bodyTemplate = it },
+                label = { Text(stringResource(R.string.template_body_label)) },
+                placeholder = { Text(stringResource(R.string.template_body_hint)) },
+                minLines = 3,
+                maxLines = 7,
+                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("rule_body_template_input"),
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                RuleMatcher.BodyPlaceholders.forEach { ph ->
+                    AssistChip(
+                        onClick = { bodyTemplate += ph.token },
+                        label = {
+                            Text(
+                                text = ph.token,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
+                            )
+                        },
+                    )
+                }
+            }
 
             HorizontalDivider()
 
@@ -407,7 +480,9 @@ fun RuleEditorSheet(
                                 keywords = if (matchMode == MatchMode.FORWARD_ALL) "" else keywords.trim(),
                                 caseSensitive = caseSensitive,
                                 senderFilter = senderFilter.trim(),
-                                subjectTemplate = subjectTemplate.trim().ifEmpty { "[SMS] From {sender} — {rule}" },
+                                subjectTemplate = subjectTemplate.trim()
+                                    .ifEmpty { defaultTemplate?.subjectTemplate ?: RuleMatcher.DefaultSubjectTemplate },
+                                bodyTemplate = bodyTemplate.trim(),
                                 useGlobalRecipients = useGlobalRecipients,
                                 customRecipientsCsv = customEmails.joinToString(", "),
                                 enabled = existingRule?.enabled ?: true,

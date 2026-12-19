@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.FilterList
@@ -45,6 +46,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -82,6 +84,7 @@ import com.example.data.local.ForwardingRuleEntity
 import com.example.ui.AppTab
 import com.example.ui.RelayViewModel
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.EmailTemplatesScreen
 import com.example.ui.screens.LogsScreen
 import com.example.ui.screens.RecipientsScreen
 import com.example.ui.screens.RuleEditorSheet
@@ -131,13 +134,18 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     var currentTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
+    var showTemplates by rememberSaveable { mutableStateOf(false) }
     var editingRule by remember { mutableStateOf<ForwardingRuleEntity?>(null) }
     var showRuleEditor by remember { mutableStateOf(false) }
     var showSimulator by remember { mutableStateOf(false) }
 
-    // Return secondary tabs back to Home on system back press
-    BackHandler(enabled = currentTab != AppTab.HOME) {
-        currentTab = AppTab.HOME
+    // Back stack behavior: close Templates overlay first, then return secondary tabs to Home
+    BackHandler(enabled = showTemplates || currentTab != AppTab.HOME) {
+        if (showTemplates) {
+            showTemplates = false
+        } else {
+            currentTab = AppTab.HOME
+        }
     }
 
     // Track runtime permissions
@@ -205,12 +213,16 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
         }
     }
 
-    val (topTitle, topSubtitle) = when (currentTab) {
-        AppTab.HOME -> stringResource(R.string.dashboard_title) to stringResource(R.string.dashboard_subtitle)
-        AppTab.RULES -> stringResource(R.string.rules_title) to stringResource(R.string.rules_subtitle)
-        AppTab.RECIPIENTS -> stringResource(R.string.recipients_title) to stringResource(R.string.recipients_subtitle)
-        AppTab.LOGS -> stringResource(R.string.logs_title) to stringResource(R.string.logs_subtitle)
-        AppTab.SMTP -> stringResource(R.string.smtp_title) to stringResource(R.string.smtp_subtitle)
+    val (topTitle, topSubtitle) = if (showTemplates) {
+        stringResource(R.string.templates_title) to stringResource(R.string.templates_subtitle)
+    } else {
+        when (currentTab) {
+            AppTab.HOME -> stringResource(R.string.dashboard_title) to stringResource(R.string.dashboard_subtitle)
+            AppTab.RULES -> stringResource(R.string.rules_title) to stringResource(R.string.rules_subtitle)
+            AppTab.RECIPIENTS -> stringResource(R.string.recipients_title) to stringResource(R.string.recipients_subtitle)
+            AppTab.LOGS -> stringResource(R.string.logs_title) to stringResource(R.string.logs_subtitle)
+            AppTab.SMTP -> stringResource(R.string.smtp_title) to stringResource(R.string.smtp_subtitle)
+        }
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -225,12 +237,25 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background,
                     ),
+                    navigationIcon = {
+                        if (showTemplates) {
+                            IconButton(
+                                onClick = { showTemplates = false },
+                                modifier = Modifier.testTag("templates_back_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Back",
+                                )
+                            }
+                        }
+                    },
                     title = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            if (currentTab == AppTab.HOME) {
+                            if (!showTemplates && currentTab == AppTab.HOME) {
                                 Box(
                                     modifier = Modifier
                                         .size(34.dp)
@@ -269,10 +294,13 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                         windowInsets = WindowInsets.navigationBars,
                     ) {
                         NavItems.forEach { item ->
-                            val selected = currentTab == item.tab
+                            val selected = !showTemplates && currentTab == item.tab
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { currentTab = item.tab },
+                                onClick = {
+                                    showTemplates = false
+                                    currentTab = item.tab
+                                },
                                 icon = {
                                     NavTabIcon(
                                         item = item,
@@ -303,10 +331,13 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             .windowInsetsPadding(WindowInsets.navigationBars),
                     ) {
                         NavItems.forEach { item ->
-                            val selected = currentTab == item.tab
+                            val selected = !showTemplates && currentTab == item.tab
                             NavigationRailItem(
                                 selected = selected,
-                                onClick = { currentTab = item.tab },
+                                onClick = {
+                                    showTemplates = false
+                                    currentTab = item.tab
+                                },
                                 icon = {
                                     NavTabIcon(
                                         item = item,
@@ -323,13 +354,20 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                 }
 
                 Crossfade(
-                    targetState = currentTab,
+                    targetState = if (showTemplates) "templates" else currentTab.route,
                     animationSpec = tween(200),
                     modifier = Modifier.weight(1f),
                     label = "tab_crossfade",
-                ) { tab ->
-                    when (tab) {
-                        AppTab.HOME -> DashboardScreen(
+                ) { targetRoute ->
+                    when (targetRoute) {
+                        "templates" -> EmailTemplatesScreen(
+                            templates = uiState.templates,
+                            onSaveTemplate = { viewModel.saveTemplate(it) },
+                            onSetDefault = { viewModel.setDefaultTemplate(it) },
+                            onDeleteTemplate = { viewModel.deleteTemplate(it) },
+                        )
+
+                        AppTab.HOME.route -> DashboardScreen(
                             uiState = uiState,
                             hasSmsPermission = hasSmsPermission,
                             needsNotificationPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -350,11 +388,12 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                                 RelayServiceController.openBatteryOptimizationSettings(context)
                             },
                             onNavigateTab = { currentTab = it },
+                            onOpenTemplates = { showTemplates = true },
                             onOpenSimulator = { showSimulator = true },
                             onRetryLog = { viewModel.retryLog(it) },
                         )
 
-                        AppTab.RULES -> RulesScreen(
+                        AppTab.RULES.route -> RulesScreen(
                             rules = uiState.rules,
                             activeGlobalRecipientCount = uiState.activeRecipientsCount,
                             onAddRule = {
@@ -367,10 +406,11 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             },
                             onDeleteRule = { viewModel.deleteRule(it) },
                             onToggleRule = { id, enabled -> viewModel.toggleRuleEnabled(id, enabled) },
+                            onOpenTemplates = { showTemplates = true },
                             onOpenSimulator = { showSimulator = true },
                         )
 
-                        AppTab.RECIPIENTS -> RecipientsScreen(
+                        AppTab.RECIPIENTS.route -> RecipientsScreen(
                             recipients = uiState.recipients,
                             onAddRecipient = { email, label, onResult ->
                                 viewModel.addRecipient(email, label, onResult)
@@ -379,7 +419,7 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             onDeleteRecipient = { viewModel.deleteRecipient(it) },
                         )
 
-                        AppTab.LOGS -> LogsScreen(
+                        AppTab.LOGS.route -> LogsScreen(
                             logs = uiState.logs,
                             retryingLogId = uiState.retryingLogId,
                             onRetryLog = { viewModel.retryLog(it) },
@@ -387,7 +427,7 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             onClearAll = { viewModel.clearLogs() },
                         )
 
-                        AppTab.SMTP -> SmtpSettingsScreen(
+                        AppTab.SMTP.route -> SmtpSettingsScreen(
                             config = uiState.smtpConfig,
                             testState = uiState.smtpTestState,
                             activeRecipientCount = uiState.activeRecipientsCount,
@@ -405,6 +445,7 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
     if (showRuleEditor) {
         RuleEditorSheet(
             existingRule = editingRule,
+            templates = uiState.templates,
             activeGlobalRecipientCount = uiState.activeRecipientsCount,
             onDismiss = {
                 showRuleEditor = false
@@ -421,6 +462,7 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
     if (showSimulator) {
         RuleSimulatorSheet(
             rules = uiState.rules,
+            templates = uiState.templates,
             recipients = uiState.recipients,
             isSending = uiState.isSimulating,
             smtpConfigured = uiState.smtpConfig.isConfigured,

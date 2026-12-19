@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.local.EmailTemplateEntity
 import com.example.data.local.ForwardLogEntity
 import com.example.data.local.ForwardingRuleEntity
 import com.example.data.local.RecipientEntity
@@ -31,25 +32,33 @@ class RelayViewModel(
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarEvents: SharedFlow<String> = _snackbarEvents.asSharedFlow()
 
+    init {
+        viewModelScope.launch {
+            repository.ensureDefaultTemplates()
+        }
+    }
+
     val uiState: StateFlow<RelayUiState> = combine(
         repository.smtpConfig,
         repository.rules,
+        repository.templates,
         repository.recipients,
-        repository.logs,
         combine(
+            repository.logs,
             smtpTestState,
             isSimulating,
             retryingLogId,
             com.example.service.RelayForegroundService.isRunning,
-        ) { test, sim, retryId, running ->
-            QuadState(test, sim, retryId, running)
+        ) { logs, test, sim, retryId, running ->
+            MetaState(logs, test, sim, retryId, running)
         },
-    ) { config, rules, recipients, logs, meta ->
+    ) { config, rules, templates, recipients, meta ->
         RelayUiState(
             smtpConfig = config,
             rules = rules,
+            templates = templates,
             recipients = recipients,
-            logs = logs,
+            logs = meta.logs,
             smtpTestState = meta.test,
             isSimulating = meta.sim,
             retryingLogId = meta.retryId,
@@ -64,7 +73,8 @@ class RelayViewModel(
         ),
     )
 
-    private data class QuadState(
+    private data class MetaState(
+        val logs: List<ForwardLogEntity>,
         val test: SmtpTestState,
         val sim: Boolean,
         val retryId: Long?,
@@ -116,6 +126,40 @@ class RelayViewModel(
     fun toggleRuleEnabled(id: Long, enabled: Boolean) {
         viewModelScope.launch {
             repository.setRuleEnabled(id, enabled)
+        }
+    }
+
+    // Email Templates
+    fun saveTemplate(template: EmailTemplateEntity) {
+        viewModelScope.launch {
+            repository.saveTemplate(template)
+            _snackbarEvents.tryEmit(
+                if (template.id == 0L) {
+                    "Template '${template.name}' created."
+                } else {
+                    "Template '${template.name}' updated."
+                },
+            )
+        }
+    }
+
+    fun setDefaultTemplate(template: EmailTemplateEntity) {
+        viewModelScope.launch {
+            repository.setDefaultTemplate(template.id)
+            _snackbarEvents.tryEmit("'${template.name}' set as default email template.")
+        }
+    }
+
+    fun deleteTemplate(template: EmailTemplateEntity) {
+        viewModelScope.launch {
+            val deleted = repository.deleteTemplate(template)
+            _snackbarEvents.tryEmit(
+                if (deleted) {
+                    "Template '${template.name}' deleted."
+                } else {
+                    "Keep at least one email template."
+                },
+            )
         }
     }
 

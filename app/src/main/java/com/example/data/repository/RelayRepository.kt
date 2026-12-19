@@ -1,6 +1,8 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.data.local.EmailTemplateDao
+import com.example.data.local.EmailTemplateEntity
 import com.example.data.local.ForwardLogDao
 import com.example.data.local.ForwardLogEntity
 import com.example.data.local.ForwardingRuleDao
@@ -28,12 +30,14 @@ data class DispatchOutcome(
 class RelayRepository(
     private val context: Context,
     private val ruleDao: ForwardingRuleDao,
+    private val templateDao: EmailTemplateDao,
     private val recipientDao: RecipientDao,
     private val logDao: ForwardLogDao,
     private val smtpStore: SmtpCredentialStore,
     private val smtpClient: SmtpClient = SmtpClient(),
 ) {
     val rules: Flow<List<ForwardingRuleEntity>> = ruleDao.observeAll()
+    val templates: Flow<List<EmailTemplateEntity>> = templateDao.observeAll()
     val recipients: Flow<List<RecipientEntity>> = recipientDao.observeAll()
     val logs: Flow<List<ForwardLogEntity>> = logDao.observeAll()
     val recentLogs: Flow<List<ForwardLogEntity>> = logDao.observeRecent(5)
@@ -43,6 +47,38 @@ class RelayRepository(
     suspend fun saveRule(rule: ForwardingRuleEntity): Long = ruleDao.upsert(rule)
     suspend fun deleteRule(rule: ForwardingRuleEntity) = ruleDao.delete(rule)
     suspend fun setRuleEnabled(id: Long, enabled: Boolean) = ruleDao.setEnabled(id, enabled)
+
+    // Email Templates
+    suspend fun ensureDefaultTemplates() {
+        if (templateDao.count() == 0) {
+            RuleMatcher.StarterTemplates.forEach { templateDao.upsert(it) }
+        }
+    }
+
+    suspend fun saveTemplate(template: EmailTemplateEntity): Long {
+        val id = templateDao.upsert(template)
+        if (template.isDefault) {
+            templateDao.setDefault(if (template.id == 0L) id else template.id)
+        } else if (templateDao.getDefault() == null) {
+            templateDao.setDefault(if (template.id == 0L) id else template.id)
+        }
+        return id
+    }
+
+    suspend fun setDefaultTemplate(id: Long) = templateDao.setDefault(id)
+
+    suspend fun deleteTemplate(template: EmailTemplateEntity): Boolean {
+        val all = templateDao.getAll()
+        if (all.size <= 1) return false
+        templateDao.delete(template)
+        if (template.isDefault) {
+            val replacement = all.firstOrNull { it.id != template.id }
+            if (replacement != null) {
+                templateDao.setDefault(replacement.id)
+            }
+        }
+        return true
+    }
 
     // Recipients
     suspend fun addRecipient(email: String, label: String): Result<Long> {
@@ -138,7 +174,15 @@ class RelayRepository(
 
         val enabledRules = ruleDao.getEnabledRules()
         val activeGlobals = recipientDao.getActiveRecipients()
-        val dispatches = RuleMatcher.evaluateRules(enabledRules, activeGlobals, sender, body)
+        val defaultTemplate = templateDao.getDefault()
+        val dispatches = RuleMatcher.evaluateRules(
+            rules = enabledRules,
+            activeGlobalRecipients = activeGlobals,
+            sender = sender,
+            body = body,
+            defaultTemplate = defaultTemplate,
+            timestampMillis = timestampMillis,
+        )
 
         if (dispatches.isEmpty()) {
             logDao.insert(
@@ -200,6 +244,7 @@ class RelayRepository(
                 ruleName = dispatch.rule.name,
                 matchedKeywords = dispatch.matchedKeywords,
                 timestampMillis = timestampMillis,
+                bodyTemplate = dispatch.effectiveBodyTemplate,
             )
 
             when (val result = smtpClient.sendEmail(config, dispatch.recipients, dispatch.subject, emailBody)) {
@@ -269,6 +314,7 @@ class RelayRepository(
         if (targets.isEmpty()) {
             return SmtpResult.Failure("No valid receiver email addresses available.")
         }
+        val defaultTemplate = templateDao.getDefault()
         val subject = log.subject.ifBlank { "[SMS] From ${log.sender}" }
         val emailBody = RuleMatcher.buildEmailBody(
             sender = log.sender,
@@ -276,6 +322,7 @@ class RelayRepository(
             ruleName = log.ruleName.ifBlank { "Retry" },
             matchedKeywords = emptyList(),
             timestampMillis = log.timestamp,
+            bodyTemplate = defaultTemplate?.bodyTemplate ?: RuleMatcher.DefaultBodyTemplate,
         )
         return when (val result = smtpClient.sendEmail(config, targets, subject, emailBody)) {
             is SmtpResult.Success -> {

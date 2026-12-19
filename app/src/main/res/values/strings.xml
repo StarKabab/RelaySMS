@@ -131,6 +131,26 @@
     <string name="bg_battery_optimized">Optimized — may delay forwarding when idle</string>
     <string name="bg_battery_settings">Settings</string>
 
+    <!-- Email Templates -->
+    <string name="templates_title">Email Templates</string>
+    <string name="templates_subtitle">Customize subject and body layout</string>
+    <string name="templates_add">New Template</string>
+    <string name="templates_default_badge">Default</string>
+    <string name="templates_set_default">Set Default</string>
+    <string name="templates_empty_title">No templates yet</string>
+    <string name="templates_empty_desc">Create reusable subject and body templates using placeholders like {sender} and {body}.</string>
+    <string name="template_editor_new">Create Template</string>
+    <string name="template_editor_edit">Edit Template</string>
+    <string name="template_name_label">Template name</string>
+    <string name="template_name_hint">e.g., Bank Summary or Compact Alert</string>
+    <string name="template_subject_label">Subject template</string>
+    <string name="template_body_label">Body template</string>
+    <string name="template_body_hint">Leave blank to use your default email template</string>
+    <string name="template_live_preview">Live preview</string>
+    <string name="template_placeholders_hint">Tap to insert placeholder</string>
+    <string name="template_delete_title">Delete template?</string>
+    <string name="template_delete_desc">Rules that copied this template keep their text.</string>
+
     <!-- Simulator -->
     <string name="sim_title">Test Keyword Rules</string>
     <string name="sim_sender_label">Sample sender</string>

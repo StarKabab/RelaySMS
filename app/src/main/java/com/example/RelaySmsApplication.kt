@@ -19,6 +19,7 @@ class RelaySmsApplication : Application() {
         repository = RelayRepository(
             context = this,
             ruleDao = database.ruleDao(),
+            templateDao = database.templateDao(),
             recipientDao = database.recipientDao(),
             logDao = database.logDao(),
             smtpStore = smtpStore,

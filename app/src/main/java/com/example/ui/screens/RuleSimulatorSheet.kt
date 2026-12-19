@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.local.EmailTemplateEntity
 import com.example.data.local.ForwardingRuleEntity
 import com.example.data.local.RecipientEntity
 import com.example.domain.RuleMatcher
@@ -51,6 +52,7 @@ import com.example.ui.theme.MonoFontFamily
 @Composable
 fun RuleSimulatorSheet(
     rules: List<ForwardingRuleEntity>,
+    templates: List<EmailTemplateEntity>,
     recipients: List<RecipientEntity>,
     isSending: Boolean,
     smtpConfigured: Boolean,
@@ -63,10 +65,21 @@ fun RuleSimulatorSheet(
     var sender by remember { mutableStateOf("+15550199") }
     var body by remember { mutableStateOf("Your verification code is 482910. Do not share this OTP.") }
 
+    val defaultTemplate = remember(templates) {
+        templates.firstOrNull { it.isDefault } ?: templates.firstOrNull()
+    }
     val activeGlobals = remember(recipients) { recipients.filter { it.enabled } }
     val enabledRules = remember(rules) { rules.filter { it.enabled } }
-    val matchedDispatches = remember(enabledRules, activeGlobals, sender, body) {
-        RuleMatcher.evaluateRules(enabledRules, activeGlobals, sender, body)
+    val sampleTime = remember { System.currentTimeMillis() }
+    val matchedDispatches = remember(enabledRules, activeGlobals, defaultTemplate, sender, body) {
+        RuleMatcher.evaluateRules(
+            rules = enabledRules,
+            activeGlobalRecipients = activeGlobals,
+            sender = sender,
+            body = body,
+            defaultTemplate = defaultTemplate,
+            timestampMillis = sampleTime,
+        )
     }
 
     ModalBottomSheet(
@@ -178,6 +191,36 @@ fun RuleSimulatorSheet(
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            val renderedBody = remember(dispatch, sender, body) {
+                                RuleMatcher.buildEmailBody(
+                                    sender = sender,
+                                    body = body,
+                                    ruleName = dispatch.rule.name,
+                                    matchedKeywords = dispatch.matchedKeywords,
+                                    timestampMillis = sampleTime,
+                                    bodyTemplate = dispatch.effectiveBodyTemplate,
+                                )
+                            }
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.padding(8.dp)) {
+                                    Text(
+                                        text = "Subject: ${dispatch.subject}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = renderedBody,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

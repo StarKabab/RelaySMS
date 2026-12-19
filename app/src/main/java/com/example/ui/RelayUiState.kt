@@ -1,5 +1,6 @@
 package com.example.ui
 
+import com.example.data.local.EmailTemplateEntity
 import com.example.data.local.ForwardLogEntity
 import com.example.data.local.ForwardingRuleEntity
 import com.example.data.local.RecipientEntity
@@ -24,6 +25,7 @@ sealed class SmtpTestState {
 data class RelayUiState(
     val smtpConfig: SmtpConfig = SmtpConfig(),
     val rules: List<ForwardingRuleEntity> = emptyList(),
+    val templates: List<EmailTemplateEntity> = emptyList(),
     val recipients: List<RecipientEntity> = emptyList(),
     val logs: List<ForwardLogEntity> = emptyList(),
     val smtpTestState: SmtpTestState = SmtpTestState.Idle,
@@ -36,4 +38,6 @@ data class RelayUiState(
     val sentCount: Int get() = logs.count { it.statusEnum == ForwardStatus.SENT }
     val failedCount: Int get() = logs.count { it.statusEnum == ForwardStatus.FAILED }
     val recentLogs: List<ForwardLogEntity> get() = logs.take(5)
+    val defaultTemplate: EmailTemplateEntity?
+        get() = templates.firstOrNull { it.isDefault } ?: templates.firstOrNull()
 }

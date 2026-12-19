@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -30,6 +31,39 @@ interface ForwardingRuleDao {
 
     @Query("UPDATE forwarding_rules SET enabled = :enabled WHERE id = :id")
     suspend fun setEnabled(id: Long, enabled: Boolean)
+}
+
+@Dao
+interface EmailTemplateDao {
+    @Query("SELECT * FROM email_templates ORDER BY isDefault DESC, createdAt ASC")
+    fun observeAll(): Flow<List<EmailTemplateEntity>>
+
+    @Query("SELECT * FROM email_templates ORDER BY isDefault DESC, createdAt ASC")
+    suspend fun getAll(): List<EmailTemplateEntity>
+
+    @Query("SELECT * FROM email_templates WHERE isDefault = 1 LIMIT 1")
+    suspend fun getDefault(): EmailTemplateEntity?
+
+    @Query("SELECT COUNT(*) FROM email_templates")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(template: EmailTemplateEntity): Long
+
+    @Delete
+    suspend fun delete(template: EmailTemplateEntity)
+
+    @Query("UPDATE email_templates SET isDefault = 0")
+    suspend fun clearDefault()
+
+    @Query("UPDATE email_templates SET isDefault = 1 WHERE id = :id")
+    suspend fun markDefault(id: Long)
+
+    @Transaction
+    suspend fun setDefault(id: Long) {
+        clearDefault()
+        markDefault(id)
+    }
 }
 
 @Dao
