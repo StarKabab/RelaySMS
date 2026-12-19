@@ -387,6 +387,9 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             onOpenBatterySettings = {
                                 RelayServiceController.openBatteryOptimizationSettings(context)
                             },
+                            onOpenOemSettings = {
+                                RelayServiceController.openOemBackgroundSettings(context)
+                            },
                             onNavigateTab = { currentTab = it },
                             onOpenTemplates = { showTemplates = true },
                             onOpenSimulator = { showSimulator = true },

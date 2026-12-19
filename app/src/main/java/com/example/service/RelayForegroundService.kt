@@ -136,6 +136,34 @@ class RelayForegroundService : Service() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val app = application as? RelaySmsApplication
+        val config = app?.repository?.smtpConfig?.value
+        if (config != null && config.forwardingEnabled && config.keepAliveEnabled) {
+            scheduleRestart()
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    private fun scheduleRestart() {
+        runCatching {
+            val restartIntent = Intent(this, com.example.receiver.ServiceRestartReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                this,
+                RESTART_REQUEST_CODE,
+                restartIntent,
+                PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val alarmManager = getSystemService(android.app.AlarmManager::class.java) ?: return
+            val triggerAt = android.os.SystemClock.elapsedRealtime() + RESTART_DELAY_MS
+            alarmManager.setAndAllowWhileIdle(
+                android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerAt,
+                pendingIntent,
+            )
+        }
+    }
+
     override fun onDestroy() {
         _isRunning.value = false
         serviceScope.cancel()
@@ -147,6 +175,8 @@ class RelayForegroundService : Service() {
         const val ACTION_STOP = "com.example.relaysms.action.STOP_SERVICE"
         const val ACTION_PAUSE_FORWARDING = "com.example.relaysms.action.PAUSE_FORWARDING"
         private const val NOTIFICATION_ID = 4201
+        private const val RESTART_REQUEST_CODE = 4202
+        private const val RESTART_DELAY_MS = 2_000L
 
         private val _isRunning = MutableStateFlow(false)
         val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()

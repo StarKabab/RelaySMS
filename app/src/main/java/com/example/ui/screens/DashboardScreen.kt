@@ -95,6 +95,7 @@ fun DashboardScreen(
     onToggleKeepAlive: (Boolean) -> Unit,
     onToggleAutoStartOnBoot: (Boolean) -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenOemSettings: () -> Unit,
     onNavigateTab: (AppTab) -> Unit,
     onOpenTemplates: () -> Unit,
     onOpenSimulator: () -> Unit,
@@ -186,6 +187,7 @@ fun DashboardScreen(
                     onToggleKeepAlive = onToggleKeepAlive,
                     onToggleAutoStartOnBoot = onToggleAutoStartOnBoot,
                     onOpenBatterySettings = onOpenBatterySettings,
+                    onOpenOemSettings = onOpenOemSettings,
                 )
             }
 
@@ -746,6 +748,7 @@ private fun BackgroundAndBootCard(
     onToggleKeepAlive: (Boolean) -> Unit,
     onToggleAutoStartOnBoot: (Boolean) -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenOemSettings: () -> Unit,
 ) {
     val statusColors = LocalStatusColors.current
     val (badgeBg, badgeFg, badgeText) = when {
@@ -927,6 +930,40 @@ private fun BackgroundAndBootCard(
                     modifier = Modifier.testTag("open_battery_settings_button"),
                 ) {
                     Text(stringResource(R.string.bg_battery_settings))
+                }
+            }
+
+            // Device-specific reliability guidance & OEM autostart link
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = com.example.service.RelayServiceController.manufacturerHint(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Swiping RelaySMS from Recents triggers automatic restart. Note: Android's \"Force stop\" in Settings always halts any app until you reopen it.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(
+                            onClick = onOpenOemSettings,
+                            modifier = Modifier.testTag("open_oem_autostart_button"),
+                        ) {
+                            Text("Autostart / App Info")
+                        }
+                    }
                 }
             }
         }
