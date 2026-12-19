@@ -36,18 +36,25 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.ForwardToInbox
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Sms
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -55,6 +62,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,6 +82,7 @@ import com.example.R
 import com.example.data.local.ForwardLogEntity
 import com.example.ui.AppTab
 import com.example.ui.RelayUiState
+import com.example.ui.UpdateUiState
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.LogRowCard
 import com.example.ui.components.SectionHeader
@@ -100,6 +111,9 @@ fun DashboardScreen(
     onOpenTemplates: () -> Unit,
     onOpenSimulator: () -> Unit,
     onRetryLog: (ForwardLogEntity) -> Unit,
+    onSaveUpdateRepo: (String) -> String?,
+    onCheckForUpdates: () -> Unit,
+    onOpenReleaseUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val statusColors = LocalStatusColors.current
@@ -308,6 +322,17 @@ fun DashboardScreen(
                         onClick = { onNavigateTab(AppTab.LOGS) },
                     )
                 }
+            }
+
+            item {
+                AppUpdatesCard(
+                    updateRepo = uiState.smtpConfig.updateRepo,
+                    lastCheckedTimestamp = uiState.smtpConfig.lastUpdateCheckTimestamp,
+                    updateState = uiState.updateState,
+                    onSaveRepo = onSaveUpdateRepo,
+                    onCheckForUpdates = onCheckForUpdates,
+                    onOpenReleaseUrl = onOpenReleaseUrl,
+                )
             }
 
             item {
@@ -980,3 +1005,283 @@ private fun BackgroundAndBootCard(
         }
     }
 }
+
+@Composable
+private fun AppUpdatesCard(
+    updateRepo: String,
+    lastCheckedTimestamp: Long,
+    updateState: UpdateUiState,
+    onSaveRepo: (String) -> String?,
+    onCheckForUpdates: () -> Unit,
+    onOpenReleaseUrl: (String) -> Unit,
+) {
+    val statusColors = LocalStatusColors.current
+    var showRepoDialog by remember { mutableStateOf(false) }
+    var repoDraft by remember { mutableStateOf(updateRepo) }
+    var repoError by remember { mutableStateOf<String?>(null) }
+
+    val (badgeBg, badgeFg, badgeText) = when (updateState) {
+        is UpdateUiState.Available -> Triple(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+            "Update v${updateState.release.versionName}",
+        )
+        is UpdateUiState.UpToDate -> Triple(
+            statusColors.sentContainer,
+            statusColors.sent,
+            "Up to date",
+        )
+        is UpdateUiState.Checking -> Triple(
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+            "Checking…",
+        )
+        is UpdateUiState.Error -> Triple(
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer,
+            "Needs attention",
+        )
+        UpdateUiState.Idle -> Triple(
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            if (updateRepo.isBlank()) "Not set" else "Ready",
+        )
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("app_updates_card"),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SystemUpdate,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = "App Updates",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Surface(
+                    color = badgeBg,
+                    shape = RoundedCornerShape(999.dp),
+                ) {
+                    Text(
+                        text = badgeText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = badgeFg,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Installed: v${com.example.BuildConfig.VERSION_NAME} (build ${com.example.BuildConfig.VERSION_CODE})",
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = if (updateRepo.isBlank()) {
+                        "GitHub repo: Not set — tap Configure"
+                    } else {
+                        "GitHub repo: $updateRepo"
+                    },
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = if (updateRepo.isBlank()) MaterialTheme.typography.bodySmall.fontFamily else MonoFontFamily,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (lastCheckedTimestamp > 0L) {
+                    Text(
+                        text = "Last checked: ${com.example.ui.components.formatRelativeTimestamp(lastCheckedTimestamp)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    )
+                }
+            }
+
+            if (updateState is UpdateUiState.Available) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "RelaySMS v${updateState.release.versionName} is ready",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        if (updateState.release.notes.isNotBlank()) {
+                            Text(
+                                text = updateState.release.notes,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Text(
+                            text = "Opens the release page in your browser. Install the new APK over this app to keep your rules and settings.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        )
+                        Button(
+                            onClick = { onOpenReleaseUrl(updateState.release.releaseUrl) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("download_update_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.OpenInBrowser,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Download Update")
+                        }
+                    }
+                }
+            }
+
+            if (updateState is UpdateUiState.Error) {
+                Text(
+                    text = updateState.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        repoDraft = updateRepo
+                        repoError = null
+                        showRepoDialog = true
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("configure_update_repo_button"),
+                ) {
+                    Text(if (updateRepo.isBlank()) "Configure" else "Edit Repo")
+                }
+                FilledTonalButton(
+                    onClick = {
+                        if (updateRepo.isBlank()) {
+                            repoDraft = ""
+                            repoError = null
+                            showRepoDialog = true
+                        } else {
+                            onCheckForUpdates()
+                        }
+                    },
+                    enabled = updateState !is UpdateUiState.Checking,
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .testTag("check_updates_button"),
+                ) {
+                    if (updateState is UpdateUiState.Checking) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Checking…")
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Check for Updates")
+                    }
+                }
+            }
+        }
+    }
+
+    if (showRepoDialog) {
+        AlertDialog(
+            onDismissRequest = { showRepoDialog = false },
+            title = { Text("GitHub Update Repository") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Enter your public GitHub repository (username/repo or full URL). RelaySMS checks its latest GitHub Release.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = repoDraft,
+                        onValueChange = {
+                            repoDraft = it
+                            repoError = null
+                        },
+                        label = { Text("Repository") },
+                        placeholder = { Text("username/relaysms") },
+                        singleLine = true,
+                        isError = repoError != null,
+                        supportingText = repoError?.let { err -> { Text(err) } },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("update_repo_input"),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val error = onSaveRepo(repoDraft)
+                        if (error == null) {
+                            showRepoDialog = false
+                        } else {
+                            repoError = error
+                        }
+                    },
+                    modifier = Modifier.testTag("save_update_repo_button"),
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRepoDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+}
+

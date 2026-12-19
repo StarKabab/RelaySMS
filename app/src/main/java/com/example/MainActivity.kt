@@ -1,7 +1,9 @@
 package com.example
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -81,6 +83,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.service.RelayServiceController
 import com.example.data.local.ForwardingRuleEntity
+import com.example.update.AppUpdateChecker
 import com.example.ui.AppTab
 import com.example.ui.RelayViewModel
 import com.example.ui.components.UnsavedChangesDialog
@@ -428,6 +431,18 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             onOpenTemplates = { showTemplates = true },
                             onOpenSimulator = { showSimulator = true },
                             onRetryLog = { viewModel.retryLog(it) },
+                            onSaveUpdateRepo = { viewModel.saveUpdateRepo(it) },
+                            onCheckForUpdates = { viewModel.checkForUpdates() },
+                            onOpenReleaseUrl = { url ->
+                                if (AppUpdateChecker.isSafeGitHubReleaseUrl(url)) {
+                                    runCatching {
+                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                        context.startActivity(intent)
+                                    }
+                                }
+                            },
                         )
 
                         AppTab.RULES.route -> RulesScreen(

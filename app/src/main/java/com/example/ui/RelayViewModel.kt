@@ -11,6 +11,8 @@ import com.example.data.model.SmtpConfig
 import com.example.data.repository.DispatchOutcome
 import com.example.data.repository.RelayRepository
 import com.example.smtp.SmtpResult
+import com.example.update.AppUpdateChecker
+import com.example.update.UpdateCheckResult
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -26,6 +28,7 @@ class RelayViewModel(
 ) : ViewModel() {
 
     private val smtpTestState = MutableStateFlow<SmtpTestState>(SmtpTestState.Idle)
+    private val updateState = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
     private val isSimulating = MutableStateFlow(false)
     private val retryingLogId = MutableStateFlow<Long?>(null)
 
@@ -44,13 +47,18 @@ class RelayViewModel(
         repository.templates,
         repository.recipients,
         combine(
-            repository.logs,
-            smtpTestState,
-            isSimulating,
-            retryingLogId,
-            com.example.service.RelayForegroundService.isRunning,
-        ) { logs, test, sim, retryId, running ->
-            MetaState(logs, test, sim, retryId, running)
+            combine(
+                repository.logs,
+                smtpTestState,
+                isSimulating,
+                retryingLogId,
+                com.example.service.RelayForegroundService.isRunning,
+            ) { logs, test, sim, retryId, running ->
+                MetaState(logs, test, sim, retryId, running, UpdateUiState.Idle)
+            },
+            updateState,
+        ) { meta, update ->
+            meta.copy(update = update)
         },
     ) { config, rules, templates, recipients, meta ->
         RelayUiState(
@@ -60,6 +68,7 @@ class RelayViewModel(
             recipients = recipients,
             logs = meta.logs,
             smtpTestState = meta.test,
+            updateState = meta.update,
             isSimulating = meta.sim,
             retryingLogId = meta.retryId,
             isServiceRunning = meta.running,
@@ -79,6 +88,7 @@ class RelayViewModel(
         val sim: Boolean,
         val retryId: Long?,
         val running: Boolean,
+        val update: UpdateUiState,
     )
 
     fun setForwardingEnabled(enabled: Boolean) {
@@ -266,6 +276,49 @@ class RelayViewModel(
             isSimulating.value = false
             onComplete(outcome)
             _snackbarEvents.tryEmit(outcome.summaryMessage)
+        }
+    }
+
+    // App Updates (GitHub Releases)
+    fun saveUpdateRepo(rawInput: String): String? {
+        if (rawInput.isBlank()) {
+            repository.setUpdateRepo("")
+            updateState.value = UpdateUiState.Idle
+            _snackbarEvents.tryEmit("Update repository cleared.")
+            return null
+        }
+        val slug = AppUpdateChecker.normalizeRepoSlug(rawInput)
+            ?: return "Enter a valid GitHub repo like username/relaysms."
+        repository.setUpdateRepo(slug)
+        updateState.value = UpdateUiState.Idle
+        _snackbarEvents.tryEmit("Update repo set to $slug")
+        return null
+    }
+
+    fun checkForUpdates() {
+        if (updateState.value is UpdateUiState.Checking) return
+        val repo = repository.smtpConfig.value.updateRepo.trim()
+        if (repo.isEmpty()) {
+            updateState.value = UpdateUiState.Error("Set your GitHub repository first.")
+            return
+        }
+        viewModelScope.launch {
+            updateState.value = UpdateUiState.Checking
+            when (val result = repository.checkForUpdate(repo)) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    updateState.value = UpdateUiState.Available(result.release)
+                    _snackbarEvents.tryEmit("Update v${result.release.versionName} is available.")
+                }
+
+                is UpdateCheckResult.UpToDate -> {
+                    updateState.value = UpdateUiState.UpToDate(result.latestVersion)
+                    _snackbarEvents.tryEmit("You're up to date (latest: v${result.latestVersion}).")
+                }
+
+                is UpdateCheckResult.Error -> {
+                    updateState.value = UpdateUiState.Error(result.message)
+                }
+            }
         }
     }
 

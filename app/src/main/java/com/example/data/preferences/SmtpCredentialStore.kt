@@ -47,6 +47,8 @@ class SmtpCredentialStore(context: Context) {
             .putBoolean(KEY_KEEP_ALIVE_ENABLED, config.keepAliveEnabled)
             .putBoolean(KEY_AUTO_START_ON_BOOT, config.autoStartOnBoot)
             .putLong(KEY_LAST_RECOVERY_TIMESTAMP, config.lastRecoveryTimestamp)
+            .putString(KEY_UPDATE_REPO, config.updateRepo.trim())
+            .putLong(KEY_LAST_UPDATE_CHECK, config.lastUpdateCheckTimestamp)
             .apply()
 
         _configFlow.value = config.copy(
@@ -55,6 +57,7 @@ class SmtpCredentialStore(context: Context) {
             username = config.username.trim(),
             fromEmail = config.fromEmail.trim(),
             fromName = config.fromName.trim().ifEmpty { "RelaySMS" },
+            updateRepo = config.updateRepo.trim(),
         )
     }
 
@@ -78,6 +81,17 @@ class SmtpCredentialStore(context: Context) {
         _configFlow.value = _configFlow.value.copy(lastRecoveryTimestamp = timestampMillis)
     }
 
+    fun setUpdateRepo(repo: String) {
+        val cleaned = repo.trim()
+        prefs.edit().putString(KEY_UPDATE_REPO, cleaned).apply()
+        _configFlow.value = _configFlow.value.copy(updateRepo = cleaned)
+    }
+
+    fun recordUpdateCheckTimestamp(timestampMillis: Long = System.currentTimeMillis()) {
+        prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, timestampMillis).apply()
+        _configFlow.value = _configFlow.value.copy(lastUpdateCheckTimestamp = timestampMillis)
+    }
+
     private fun readConfig(): SmtpConfig {
         val securityName = prefs.getString(KEY_SECURITY, SmtpSecurity.STARTTLS.name)
         val security = runCatching {
@@ -99,6 +113,8 @@ class SmtpCredentialStore(context: Context) {
             keepAliveEnabled = prefs.getBoolean(KEY_KEEP_ALIVE_ENABLED, true),
             autoStartOnBoot = prefs.getBoolean(KEY_AUTO_START_ON_BOOT, true),
             lastRecoveryTimestamp = prefs.getLong(KEY_LAST_RECOVERY_TIMESTAMP, 0L),
+            updateRepo = prefs.getString(KEY_UPDATE_REPO, "").orEmpty(),
+            lastUpdateCheckTimestamp = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L),
         )
     }
 
@@ -161,5 +177,7 @@ class SmtpCredentialStore(context: Context) {
         private const val KEY_KEEP_ALIVE_ENABLED = "keep_alive_enabled"
         private const val KEY_AUTO_START_ON_BOOT = "auto_start_on_boot"
         private const val KEY_LAST_RECOVERY_TIMESTAMP = "last_recovery_timestamp"
+        private const val KEY_UPDATE_REPO = "update_repo"
+        private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
     }
 }

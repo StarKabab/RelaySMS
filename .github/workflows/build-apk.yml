@@ -6,6 +6,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -83,3 +86,12 @@ jobs:
           name: RelaySMS-v${{ steps.version.outputs.version_name }}-apk
           path: app/build/outputs/apk/debug/RelaySMS-v${{ steps.version.outputs.version_name }}.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version_name }}
+          name: RelaySMS v${{ steps.version.outputs.version_name }}
+          generate_release_notes: true
+          make_latest: "true"
+          files: app/build/outputs/apk/debug/RelaySMS-v${{ steps.version.outputs.version_name }}.apk

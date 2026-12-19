@@ -12,6 +12,8 @@ data class SmtpConfig(
     val keepAliveEnabled: Boolean = true,
     val autoStartOnBoot: Boolean = true,
     val lastRecoveryTimestamp: Long = 0L,
+    val updateRepo: String = "",
+    val lastUpdateCheckTimestamp: Long = 0L,
 ) {
     val effectiveFromEmail: String
         get() = fromEmail.trim().ifEmpty { username.trim() }

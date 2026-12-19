@@ -127,6 +127,25 @@ class RelayRepository(
         smtpStore.recordRecoveryTimestamp(timestampMillis)
     }
 
+    fun setUpdateRepo(repo: String) {
+        smtpStore.setUpdateRepo(repo)
+    }
+
+    fun recordUpdateCheckTimestamp(timestampMillis: Long = System.currentTimeMillis()) {
+        smtpStore.recordUpdateCheckTimestamp(timestampMillis)
+    }
+
+    suspend fun checkForUpdate(
+        repoInput: String = smtpStore.currentConfig.updateRepo,
+        currentVersion: String = com.example.BuildConfig.VERSION_NAME,
+    ): com.example.update.UpdateCheckResult {
+        val result = com.example.update.AppUpdateChecker.checkForUpdate(repoInput, currentVersion)
+        if (result !is com.example.update.UpdateCheckResult.Error) {
+            smtpStore.recordUpdateCheckTimestamp(System.currentTimeMillis())
+        }
+        return result
+    }
+
     fun syncBackgroundService() {
         com.example.service.RelayServiceController.sync(context, smtpStore.currentConfig)
     }

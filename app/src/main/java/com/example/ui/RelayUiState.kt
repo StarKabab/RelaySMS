@@ -6,6 +6,7 @@ import com.example.data.local.ForwardingRuleEntity
 import com.example.data.local.RecipientEntity
 import com.example.data.model.ForwardStatus
 import com.example.data.model.SmtpConfig
+import com.example.update.ReleaseInfo
 
 enum class AppTab(val route: String) {
     HOME("home"),
@@ -22,6 +23,14 @@ sealed class SmtpTestState {
     data class Error(val message: String) : SmtpTestState()
 }
 
+sealed class UpdateUiState {
+    data object Idle : UpdateUiState()
+    data object Checking : UpdateUiState()
+    data class Available(val release: ReleaseInfo) : UpdateUiState()
+    data class UpToDate(val latestVersion: String) : UpdateUiState()
+    data class Error(val message: String) : UpdateUiState()
+}
+
 data class RelayUiState(
     val smtpConfig: SmtpConfig = SmtpConfig(),
     val rules: List<ForwardingRuleEntity> = emptyList(),
@@ -29,6 +38,7 @@ data class RelayUiState(
     val recipients: List<RecipientEntity> = emptyList(),
     val logs: List<ForwardLogEntity> = emptyList(),
     val smtpTestState: SmtpTestState = SmtpTestState.Idle,
+    val updateState: UpdateUiState = UpdateUiState.Idle,
     val isSimulating: Boolean = false,
     val retryingLogId: Long? = null,
     val isServiceRunning: Boolean = false,

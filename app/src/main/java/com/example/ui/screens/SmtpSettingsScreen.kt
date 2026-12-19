@@ -116,6 +116,8 @@ fun SmtpSettingsScreen(
         keepAliveEnabled = config.keepAliveEnabled,
         autoStartOnBoot = config.autoStartOnBoot,
         lastRecoveryTimestamp = config.lastRecoveryTimestamp,
+        updateRepo = config.updateRepo,
+        lastUpdateCheckTimestamp = config.lastUpdateCheckTimestamp,
     )
 
     fun validateDraft(draft: SmtpConfig): Boolean {
