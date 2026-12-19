@@ -42,7 +42,7 @@ Most SMS forwarders route your private messages—including bank alerts and one-
 
 ## Phone-Only Installation (No PC Required)
 
-RelaySMS includes a ready-to-use GitHub Actions workflow (`.github/workflows/build-apk.yml`) that builds and publishes signed APKs automatically whenever you push changes to `main` (or trigger a manual run).
+RelaySMS includes a ready-to-use GitHub Actions workflow (`.github/workflows/build-apk.yml`) that builds and publishes a signed APK whenever you manually trigger **Actions → Build RelaySMS APK → Run workflow**.
 
 1. **Open your GitHub repository on your phone** and go to **Releases → Latest**.
 2. **Download the APK** attached to the release (`RelaySMS-v1.0.X.apk`).
