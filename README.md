@@ -16,12 +16,12 @@
 </p>
 
 <p align="center">
-  <a href="https://YOUR_USERNAME.github.io/relaysms/"><strong>🌐 Landing Page</strong></a> ·
-  <a href="https://github.com/YOUR_USERNAME/relaysms/releases/latest"><strong>📦 Download Latest APK</strong></a> ·
+  <a href="https://StarKabab.github.io/relaysms/"><strong>🌐 Landing Page</strong></a> ·
+  <a href="https://github.com/StarKabab/relaysms/releases/latest"><strong>📦 Download Latest APK</strong></a> ·
   <a href="#phone-only-installation-no-pc-required"><strong>📱 Phone Setup Guide</strong></a>
 </p>
 
-> **Tip:** Replace `YOUR_USERNAME/relaysms` in this README and `docs/index.html` with your own GitHub username and repository name after publishing.
+> **Tip:** Replace `StarKabab/relaysms` in this README and `docs/index.html` with your own GitHub username and repository name after publishing.
 
 ---
 
@@ -141,7 +141,7 @@ To keep forwarding reliable around the clock, open the **Background & Reboot** c
 ## In-App Update Checks
 
 1. Open **Home → App Updates** and tap **Configure**.
-2. Enter your public GitHub repository (for example, `YOUR_USERNAME/relaysms` or `https://github.com/YOUR_USERNAME/relaysms`).
+2. Enter your public GitHub repository (for example, `StarKabab/relaysms` or `https://github.com/StarKabab/relaysms`).
 3. Tap **Check for Updates** to compare your installed `BuildConfig.VERSION_NAME` against the repository's latest GitHub Release.
 4. When a newer version is available, tap **Download Update** to open the validated `https://github.com/` release page in your browser.
 
