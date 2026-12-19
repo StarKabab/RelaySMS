@@ -1,0 +1,141 @@
+<resources>
+    <string name="app_name">RelaySMS</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_recipients">Emails</string>
+    <string name="nav_logs">Logs</string>
+    <string name="nav_smtp">SMTP</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_clear_all">Clear all</string>
+    <string name="action_close">Close</string>
+    <string name="action_test">Test</string>
+    <string name="action_grant">Grant</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">RelaySMS</string>
+    <string name="dashboard_subtitle">SMS to Email Bridge</string>
+    <string name="status_active">Forwarding Active</string>
+    <string name="status_paused">Forwarding Paused</string>
+    <string name="status_active_hint">Incoming SMS messages are checked against your rules and relayed via SMTP.</string>
+    <string name="status_paused_hint">Turn on the switch to resume automatic SMS forwarding.</string>
+    <string name="stat_rules">Rules</string>
+    <string name="stat_recipients">Receivers</string>
+    <string name="stat_sent">Sent</string>
+    <string name="stat_failed">Failed</string>
+    <string name="smtp_ready">SMTP Ready</string>
+    <string name="smtp_not_configured">SMTP Not Set Up</string>
+    <string name="smtp_configure_cta">Configure</string>
+    <string name="permission_sms_title">SMS Access Needed</string>
+    <string name="permission_sms_desc">Allow Receive SMS so RelaySMS can detect incoming texts and forward matches.</string>
+    <string name="permission_notif_title">Notifications</string>
+    <string name="permission_notif_desc">Optional alerts when a message is forwarded or fails to send.</string>
+    <string name="recent_activity">Recent Activity</string>
+    <string name="view_all">View all</string>
+    <string name="no_activity_title">No forwarding activity yet</string>
+    <string name="no_activity_desc">Configure SMTP, add receiver emails, and create a keyword rule — or test a rule below.</string>
+    <string name="action_simulate_sms">Test Rules &amp; Forward</string>
+
+    <!-- Rules -->
+    <string name="rules_title">Keyword Rules</string>
+    <string name="rules_subtitle">Filter messages before emailing</string>
+    <string name="rules_add">New Rule</string>
+    <string name="rules_empty_title">No forwarding rules</string>
+    <string name="rules_empty_desc">Add a rule to forward all SMS messages or only those matching specific keywords or text strings.</string>
+    <string name="rules_search_hint">Search rules or keywords</string>
+    <string name="rule_editor_new">Create Rule</string>
+    <string name="rule_editor_edit">Edit Rule</string>
+    <string name="rule_name_label">Rule name</string>
+    <string name="rule_name_hint">e.g., Bank Alerts or 2FA Codes</string>
+    <string name="rule_match_mode">Match mode</string>
+    <string name="rule_keywords_label">Keywords or text string</string>
+    <string name="rule_keywords_hint">Comma-separated, e.g., OTP, verification, bank</string>
+    <string name="rule_exact_hint">Exact text phrase to match in message body</string>
+    <string name="rule_sender_filter_label">Sender filter (optional)</string>
+    <string name="rule_sender_filter_hint">Only match sender containing, e.g., CHASE or +1555</string>
+    <string name="rule_case_sensitive">Case-sensitive matching</string>
+    <string name="rule_subject_template_label">Email subject template</string>
+    <string name="rule_subject_template_hint">[SMS] From {sender} — {rule}</string>
+    <string name="rule_recipients_section">Receiver email addresses</string>
+    <string name="rule_use_global_recipients">Use all active global receivers</string>
+    <string name="rule_use_custom_recipients">Use custom receivers for this rule</string>
+    <string name="rule_delete_confirm_title">Delete rule?</string>
+    <string name="rule_delete_confirm_desc">Messages will no longer be forwarded by this rule.</string>
+
+    <!-- Recipients -->
+    <string name="recipients_title">Receiver Emails</string>
+    <string name="recipients_subtitle">Send forwarded texts to multiple inboxes</string>
+    <string name="recipients_input_label">Add email address</string>
+    <string name="recipients_input_hint">name@example.com</string>
+    <string name="recipients_note_hint">Label (optional), e.g., Work Inbox</string>
+    <string name="recipients_empty_title">No receiver emails yet</string>
+    <string name="recipients_empty_desc">Add one or more email addresses that should receive forwarded SMS messages.</string>
+    <string name="error_invalid_email">Enter a valid email address.</string>
+    <string name="error_duplicate_email">That email address is already added.</string>
+
+    <!-- SMTP -->
+    <string name="smtp_title">SMTP Server</string>
+    <string name="smtp_subtitle">Outgoing mail credentials stored encrypted</string>
+    <string name="smtp_presets">Quick fill server</string>
+    <string name="smtp_host_label">SMTP host</string>
+    <string name="smtp_host_hint">smtp.gmail.com</string>
+    <string name="smtp_port_label">Port</string>
+    <string name="smtp_security_label">Encryption</string>
+    <string name="smtp_username_label">Username / Email</string>
+    <string name="smtp_username_hint">you@gmail.com</string>
+    <string name="smtp_password_label">Password / App password</string>
+    <string name="smtp_password_hint">Use an app password for Gmail/iCloud</string>
+    <string name="smtp_from_email_label">Sender (From) email</string>
+    <string name="smtp_from_name_label">Sender display name</string>
+    <string name="smtp_test_connection">Test &amp; Send Email</string>
+    <string name="smtp_verify_only">Verify Login</string>
+    <string name="smtp_save_settings">Save SMTP Settings</string>
+    <string name="smtp_security_notice">Credentials are encrypted on this device with Android Keystore (AES-256-GCM) and excluded from cloud backups.</string>
+
+    <!-- Logs -->
+    <string name="logs_title">Forwarding Logs</string>
+    <string name="logs_subtitle">History of matched, sent, and failed texts</string>
+    <string name="logs_empty_title">No logs yet</string>
+    <string name="logs_empty_desc">Every incoming SMS evaluated by RelaySMS appears here with delivery status.</string>
+    <string name="logs_clear_title">Clear all logs?</string>
+    <string name="logs_clear_desc">This removes the local forwarding history.</string>
+
+    <!-- Notifications -->
+    <string name="action_pause">Pause</string>
+    <string name="notif_channel_name">SMS Forwarding Status</string>
+    <string name="notif_channel_desc">Alerts when incoming SMS messages are forwarded or fail SMTP delivery.</string>
+    <string name="notif_service_channel_name">Background Monitoring</string>
+    <string name="notif_service_channel_desc">Quiet persistent notification shown while RelaySMS runs in the background.</string>
+    <string name="service_notif_title_active">RelaySMS running in background</string>
+    <string name="service_notif_title_setup">RelaySMS active (SMTP not set up)</string>
+
+    <!-- Background & Reboot -->
+    <string name="bg_section_title">Background &amp; Reboot</string>
+    <string name="bg_service_running">Running</string>
+    <string name="bg_service_standby">Standby</string>
+    <string name="bg_service_stopped">Off</string>
+    <string name="bg_keep_alive_title">Keep running in background</string>
+    <string name="bg_keep_alive_desc">Runs a quiet foreground service to reduce OS killing.</string>
+    <string name="bg_boot_recovery_title">Recover after reboot</string>
+    <string name="bg_boot_recovery_desc">Automatically resumes forwarding after restart or app update.</string>
+    <string name="bg_battery_title">Battery optimization</string>
+    <string name="bg_battery_unrestricted">Unrestricted — reliable in background</string>
+    <string name="bg_battery_optimized">Optimized — may delay forwarding when idle</string>
+    <string name="bg_battery_settings">Settings</string>
+
+    <!-- Simulator -->
+    <string name="sim_title">Test Keyword Rules</string>
+    <string name="sim_sender_label">Sample sender</string>
+    <string name="sim_body_label">Sample SMS body</string>
+    <string name="sim_match_preview">Matching rules</string>
+    <string name="sim_no_match">No active rules match this message.</string>
+    <string name="sim_send_now">Forward Matched via SMTP</string>
+</resources>

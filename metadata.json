@@ -1,0 +1,6 @@
+{
+  "name": "RelaySMS",
+  "description": "Forward incoming SMS messages to multiple email addresses via SMTP with keyword filtering rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
