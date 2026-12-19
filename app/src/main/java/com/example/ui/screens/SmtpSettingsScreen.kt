@@ -72,6 +72,7 @@ fun SmtpSettingsScreen(
     onVerify: (SmtpConfig) -> Unit,
     onSendTestEmail: (SmtpConfig) -> Unit,
     onClearTestState: () -> Unit,
+    onUnsavedChangesChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val statusColors = LocalStatusColors.current
@@ -86,6 +87,18 @@ fun SmtpSettingsScreen(
     var passwordVisible by remember { mutableStateOf(false) }
     var presetHint by remember { mutableStateOf<String?>(null) }
     var validationError by remember { mutableStateOf<String?>(null) }
+
+    val isDirty = host.trim() != config.host.trim() ||
+        portText.trim() != config.port.toString() ||
+        security != config.security ||
+        username.trim() != config.username.trim() ||
+        password != config.password ||
+        fromEmail.trim() != config.fromEmail.trim() ||
+        fromName.trim().ifEmpty { "RelaySMS" } != config.fromName.trim().ifEmpty { "RelaySMS" }
+
+    LaunchedEffect(isDirty) {
+        onUnsavedChangesChanged(isDirty)
+    }
 
     LaunchedEffect(host, portText, security, username, password, fromEmail) {
         validationError = null
@@ -469,6 +482,22 @@ fun SmtpSettingsScreen(
             // Actions
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AnimatedVisibility(visible = isDirty) {
+                        Surface(
+                            color = statusColors.filteredContainer,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("smtp_unsaved_banner"),
+                        ) {
+                            Text(
+                                text = "You have unsaved SMTP changes.",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = statusColors.filtered,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            )
+                        }
+                    }
                     Button(
                         onClick = {
                             val draft = buildDraftConfig()

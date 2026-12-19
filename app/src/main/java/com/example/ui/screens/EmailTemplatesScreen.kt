@@ -63,7 +63,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.EmailTemplateEntity
 import com.example.domain.RuleMatcher
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.SheetValue
+import androidx.compose.runtime.rememberUpdatedState
 import com.example.ui.components.EmptyStateCard
+import com.example.ui.components.UnsavedChangesDialog
 import com.example.ui.theme.LocalStatusColors
 import com.example.ui.theme.MonoFontFamily
 
@@ -365,17 +369,79 @@ fun TemplateEditorSheet(
     onDismiss: () -> Unit,
     onSave: (EmailTemplateEntity) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val initialName = remember(existingTemplate) { existingTemplate?.name.orEmpty() }
+    val initialSubject = remember(existingTemplate) {
+        existingTemplate?.subjectTemplate ?: RuleMatcher.DefaultSubjectTemplate
+    }
+    val initialBody = remember(existingTemplate) {
+        existingTemplate?.bodyTemplate ?: RuleMatcher.DefaultBodyTemplate
+    }
+    val initialDefault = remember(existingTemplate) { existingTemplate?.isDefault ?: false }
 
-    var name by remember { mutableStateOf(existingTemplate?.name.orEmpty()) }
-    var subjectTemplate by remember {
-        mutableStateOf(existingTemplate?.subjectTemplate ?: RuleMatcher.DefaultSubjectTemplate)
-    }
-    var bodyTemplate by remember {
-        mutableStateOf(existingTemplate?.bodyTemplate ?: RuleMatcher.DefaultBodyTemplate)
-    }
-    var isDefault by remember { mutableStateOf(existingTemplate?.isDefault ?: false) }
+    var name by remember { mutableStateOf(initialName) }
+    var subjectTemplate by remember { mutableStateOf(initialSubject) }
+    var bodyTemplate by remember { mutableStateOf(initialBody) }
+    var isDefault by remember { mutableStateOf(initialDefault) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    val isDirty = name != initialName ||
+        subjectTemplate != initialSubject ||
+        bodyTemplate != initialBody ||
+        isDefault != initialDefault
+
+    val currentIsDirty by rememberUpdatedState(isDirty)
+
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { targetValue ->
+            if (targetValue == SheetValue.Hidden && currentIsDirty) {
+                showDiscardDialog = true
+                false
+            } else {
+                true
+            }
+        },
+    )
+
+    fun requestDismiss() {
+        if (isDirty) {
+            showDiscardDialog = true
+        } else {
+            onDismiss()
+        }
+    }
+
+    fun trySaveTemplate(): Boolean {
+        val trimmedName = name.trim()
+        if (trimmedName.isEmpty()) {
+            errorMessage = "Enter a name for this template."
+            return false
+        }
+        if (subjectTemplate.trim().isEmpty()) {
+            errorMessage = "Enter a subject template."
+            return false
+        }
+        if (bodyTemplate.trim().isEmpty()) {
+            errorMessage = "Enter a body template."
+            return false
+        }
+        onSave(
+            EmailTemplateEntity(
+                id = existingTemplate?.id ?: 0L,
+                name = trimmedName,
+                subjectTemplate = subjectTemplate.trim(),
+                bodyTemplate = bodyTemplate,
+                isDefault = isDefault,
+                createdAt = existingTemplate?.createdAt ?: System.currentTimeMillis(),
+            ),
+        )
+        return true
+    }
+
+    BackHandler(enabled = isDirty) {
+        showDiscardDialog = true
+    }
 
     val sampleTime = remember { System.currentTimeMillis() }
     val previewSubject = remember(subjectTemplate, name) {
@@ -399,7 +465,7 @@ fun TemplateEditorSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { requestDismiss() },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
@@ -579,41 +645,33 @@ fun TemplateEditorSheet(
                     .padding(top = 4.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = { requestDismiss() }) {
                     Text(stringResource(R.string.action_cancel))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
-                    onClick = {
-                        val trimmedName = name.trim()
-                        if (trimmedName.isEmpty()) {
-                            errorMessage = "Enter a name for this template."
-                            return@Button
-                        }
-                        if (subjectTemplate.trim().isEmpty()) {
-                            errorMessage = "Enter a subject template."
-                            return@Button
-                        }
-                        if (bodyTemplate.trim().isEmpty()) {
-                            errorMessage = "Enter a body template."
-                            return@Button
-                        }
-                        onSave(
-                            EmailTemplateEntity(
-                                id = existingTemplate?.id ?: 0L,
-                                name = trimmedName,
-                                subjectTemplate = subjectTemplate.trim(),
-                                bodyTemplate = bodyTemplate,
-                                isDefault = isDefault,
-                                createdAt = existingTemplate?.createdAt ?: System.currentTimeMillis(),
-                            ),
-                        )
-                    },
+                    onClick = { trySaveTemplate() },
                     modifier = Modifier.testTag("save_template_button"),
                 ) {
                     Text(stringResource(R.string.action_save))
                 }
             }
         }
+    }
+
+    if (showDiscardDialog) {
+        UnsavedChangesDialog(
+            title = "Exit without saving template?",
+            message = "You have unsaved email template changes. Save them before closing or keep editing?",
+            onKeepEditing = { showDiscardDialog = false },
+            onDiscard = {
+                showDiscardDialog = false
+                onDismiss()
+            },
+            onSave = {
+                showDiscardDialog = false
+                trySaveTemplate()
+            },
+        )
     }
 }

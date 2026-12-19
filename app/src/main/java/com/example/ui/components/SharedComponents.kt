@@ -314,3 +314,47 @@ fun LogRowCard(
         }
     }
 }
+
+@Composable
+fun UnsavedChangesDialog(
+    title: String = "Discard unsaved changes?",
+    message: String = "You have unsaved changes. Leave without saving?",
+    onKeepEditing: () -> Unit,
+    onDiscard: () -> Unit,
+    onSave: (() -> Unit)? = null,
+) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onKeepEditing,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(
+                    onClick = onKeepEditing,
+                    modifier = Modifier.testTag("unsaved_keep_editing_button"),
+                ) {
+                    Text("Keep editing")
+                }
+                if (onSave != null) {
+                    Button(
+                        onClick = onSave,
+                        modifier = Modifier.testTag("unsaved_save_button"),
+                    ) {
+                        Text("Save")
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDiscard,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+                modifier = Modifier.testTag("unsaved_discard_button"),
+            ) {
+                Text("Discard")
+            }
+        },
+    )
+}

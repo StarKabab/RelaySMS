@@ -83,6 +83,7 @@ import com.example.service.RelayServiceController
 import com.example.data.local.ForwardingRuleEntity
 import com.example.ui.AppTab
 import com.example.ui.RelayViewModel
+import com.example.ui.components.UnsavedChangesDialog
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.EmailTemplatesScreen
 import com.example.ui.screens.LogsScreen
@@ -138,13 +139,38 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
     var editingRule by remember { mutableStateOf<ForwardingRuleEntity?>(null) }
     var showRuleEditor by remember { mutableStateOf(false) }
     var showSimulator by remember { mutableStateOf(false) }
+    var hasUnsavedSmtpChanges by remember { mutableStateOf(false) }
+    var hasUnsavedRecipientChanges by remember { mutableStateOf(false) }
+    var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var pendingLeaveLabel by remember { mutableStateOf("unsaved changes") }
 
-    // Back stack behavior: close Templates overlay first, then return secondary tabs to Home
-    BackHandler(enabled = showTemplates || currentTab != AppTab.HOME) {
-        if (showTemplates) {
-            showTemplates = false
+    fun requestNavigation(action: () -> Unit) {
+        val currentHasUnsaved = when {
+            showTemplates -> false
+            currentTab == AppTab.SMTP -> hasUnsavedSmtpChanges
+            currentTab == AppTab.RECIPIENTS -> hasUnsavedRecipientChanges
+            else -> false
+        }
+        if (currentHasUnsaved) {
+            pendingLeaveLabel = if (currentTab == AppTab.SMTP) {
+                "unsaved SMTP settings"
+            } else {
+                "an unsaved email address"
+            }
+            pendingNavigation = action
         } else {
-            currentTab = AppTab.HOME
+            action()
+        }
+    }
+
+    // Back stack behavior: confirm unsaved edits on SMTP/Recipients, close Templates first, then return to Home
+    BackHandler(enabled = showTemplates || currentTab != AppTab.HOME) {
+        requestNavigation {
+            if (showTemplates) {
+                showTemplates = false
+            } else {
+                currentTab = AppTab.HOME
+            }
         }
     }
 
@@ -298,8 +324,12 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
-                                    showTemplates = false
-                                    currentTab = item.tab
+                                    if (!selected) {
+                                        requestNavigation {
+                                            showTemplates = false
+                                            currentTab = item.tab
+                                        }
+                                    }
                                 },
                                 icon = {
                                     NavTabIcon(
@@ -335,8 +365,12 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = {
-                                    showTemplates = false
-                                    currentTab = item.tab
+                                    if (!selected) {
+                                        requestNavigation {
+                                            showTemplates = false
+                                            currentTab = item.tab
+                                        }
+                                    }
                                 },
                                 icon = {
                                     NavTabIcon(
@@ -420,6 +454,7 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             },
                             onToggleRecipient = { id, enabled -> viewModel.toggleRecipientEnabled(id, enabled) },
                             onDeleteRecipient = { viewModel.deleteRecipient(it) },
+                            onUnsavedChangesChanged = { hasUnsavedRecipientChanges = it },
                         )
 
                         AppTab.LOGS.route -> LogsScreen(
@@ -434,15 +469,33 @@ private fun RelaySmsApp(viewModel: RelayViewModel) {
                             config = uiState.smtpConfig,
                             testState = uiState.smtpTestState,
                             activeRecipientCount = uiState.activeRecipientsCount,
-                            onSave = { viewModel.saveSmtpConfig(it) },
+                            onSave = {
+                                viewModel.saveSmtpConfig(it)
+                                hasUnsavedSmtpChanges = false
+                            },
                             onVerify = { viewModel.verifySmtpConnection(it) },
                             onSendTestEmail = { viewModel.sendTestEmail(it) },
                             onClearTestState = { viewModel.clearSmtpTestState() },
+                            onUnsavedChangesChanged = { hasUnsavedSmtpChanges = it },
                         )
                     }
                 }
             }
         }
+    }
+
+    pendingNavigation?.let { action ->
+        UnsavedChangesDialog(
+            title = "Leave without saving?",
+            message = "You have $pendingLeaveLabel. Stay on this screen to save or discard and leave?",
+            onKeepEditing = { pendingNavigation = null },
+            onDiscard = {
+                hasUnsavedSmtpChanges = false
+                hasUnsavedRecipientChanges = false
+                pendingNavigation = null
+                action()
+            },
+        )
     }
 
     if (showRuleEditor) {

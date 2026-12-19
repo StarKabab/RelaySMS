@@ -55,7 +55,11 @@ import com.example.data.local.ForwardingRuleEntity
 import com.example.data.model.EmailValidator
 import com.example.data.model.MatchMode
 import com.example.domain.RuleMatcher
+import com.example.ui.components.UnsavedChangesDialog
 import com.example.ui.theme.MonoFontFamily
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.SheetValue
+import androidx.compose.runtime.rememberUpdatedState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -66,31 +70,73 @@ fun RuleEditorSheet(
     onDismiss: () -> Unit,
     onSave: (ForwardingRuleEntity) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val defaultTemplate = remember(templates) {
         templates.firstOrNull { it.isDefault } ?: templates.firstOrNull()
     }
+    val initialName = remember(existingRule) { existingRule?.name.orEmpty() }
+    val initialMatchMode = remember(existingRule) { existingRule?.matchModeEnum ?: MatchMode.CONTAINS_ANY }
+    val initialKeywords = remember(existingRule) { existingRule?.keywords.orEmpty() }
+    val initialCaseSensitive = remember(existingRule) { existingRule?.caseSensitive ?: false }
+    val initialSenderFilter = remember(existingRule) { existingRule?.senderFilter.orEmpty() }
+    val initialSubjectTemplate = remember(existingRule, defaultTemplate) {
+        existingRule?.subjectTemplate
+            ?: defaultTemplate?.subjectTemplate
+            ?: RuleMatcher.DefaultSubjectTemplate
+    }
+    val initialBodyTemplate = remember(existingRule) { existingRule?.bodyTemplate.orEmpty() }
+    val initialUseGlobal = remember(existingRule) { existingRule?.useGlobalRecipients ?: true }
+    val initialCustomEmails = remember(existingRule) { existingRule?.customRecipientsList.orEmpty() }
 
-    var name by remember { mutableStateOf(existingRule?.name.orEmpty()) }
-    var matchMode by remember { mutableStateOf(existingRule?.matchModeEnum ?: MatchMode.CONTAINS_ANY) }
-    var keywords by remember { mutableStateOf(existingRule?.keywords.orEmpty()) }
-    var caseSensitive by remember { mutableStateOf(existingRule?.caseSensitive ?: false) }
-    var senderFilter by remember { mutableStateOf(existingRule?.senderFilter.orEmpty()) }
-    var subjectTemplate by remember {
-        mutableStateOf(
-            existingRule?.subjectTemplate
-                ?: defaultTemplate?.subjectTemplate
-                ?: RuleMatcher.DefaultSubjectTemplate,
-        )
-    }
-    var bodyTemplate by remember { mutableStateOf(existingRule?.bodyTemplate.orEmpty()) }
-    var useGlobalRecipients by remember { mutableStateOf(existingRule?.useGlobalRecipients ?: true) }
-    var customEmails by remember {
-        mutableStateOf(existingRule?.customRecipientsList.orEmpty())
-    }
+    var name by remember { mutableStateOf(initialName) }
+    var matchMode by remember { mutableStateOf(initialMatchMode) }
+    var keywords by remember { mutableStateOf(initialKeywords) }
+    var caseSensitive by remember { mutableStateOf(initialCaseSensitive) }
+    var senderFilter by remember { mutableStateOf(initialSenderFilter) }
+    var subjectTemplate by remember { mutableStateOf(initialSubjectTemplate) }
+    var bodyTemplate by remember { mutableStateOf(initialBodyTemplate) }
+    var useGlobalRecipients by remember { mutableStateOf(initialUseGlobal) }
+    var customEmails by remember { mutableStateOf(initialCustomEmails) }
     var customEmailInput by remember { mutableStateOf("") }
     var emailError by remember { mutableStateOf<String?>(null) }
     var formError by remember { mutableStateOf<String?>(null) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    val isDirty = name != initialName ||
+        matchMode != initialMatchMode ||
+        keywords != initialKeywords ||
+        caseSensitive != initialCaseSensitive ||
+        senderFilter != initialSenderFilter ||
+        subjectTemplate != initialSubjectTemplate ||
+        bodyTemplate != initialBodyTemplate ||
+        useGlobalRecipients != initialUseGlobal ||
+        customEmails != initialCustomEmails ||
+        customEmailInput.isNotBlank()
+
+    val currentIsDirty by rememberUpdatedState(isDirty)
+
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { targetValue ->
+            if (targetValue == SheetValue.Hidden && currentIsDirty) {
+                showDiscardDialog = true
+                false
+            } else {
+                true
+            }
+        },
+    )
+
+    fun requestDismiss() {
+        if (isDirty) {
+            showDiscardDialog = true
+        } else {
+            onDismiss()
+        }
+    }
+
+    BackHandler(enabled = isDirty) {
+        showDiscardDialog = true
+    }
 
     val previewKeywords = remember(keywords, matchMode) {
         when (matchMode) {
@@ -114,8 +160,46 @@ fun RuleEditorSheet(
         emailError = null
     }
 
+    fun trySaveRule(): Boolean {
+        if (!useGlobalRecipients && customEmailInput.isNotBlank()) {
+            tryAddCustomEmail()
+            if (emailError != null) return false
+        }
+        val trimmedName = name.trim()
+        if (trimmedName.isEmpty()) {
+            formError = "Enter a name for this rule."
+            return false
+        }
+        if (matchMode != MatchMode.FORWARD_ALL && keywords.trim().isEmpty()) {
+            formError = "Enter at least one keyword or text string."
+            return false
+        }
+        if (!useGlobalRecipients && customEmails.isEmpty()) {
+            formError = "Add at least one custom receiver email address."
+            return false
+        }
+        onSave(
+            ForwardingRuleEntity(
+                id = existingRule?.id ?: 0L,
+                name = trimmedName,
+                matchMode = matchMode.name,
+                keywords = if (matchMode == MatchMode.FORWARD_ALL) "" else keywords.trim(),
+                caseSensitive = caseSensitive,
+                senderFilter = senderFilter.trim(),
+                subjectTemplate = subjectTemplate.trim()
+                    .ifEmpty { defaultTemplate?.subjectTemplate ?: RuleMatcher.DefaultSubjectTemplate },
+                bodyTemplate = bodyTemplate.trim(),
+                useGlobalRecipients = useGlobalRecipients,
+                customRecipientsCsv = customEmails.joinToString(", "),
+                enabled = existingRule?.enabled ?: true,
+                createdAt = existingRule?.createdAt ?: System.currentTimeMillis(),
+            ),
+        )
+        return true
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { requestDismiss() },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
@@ -448,53 +532,33 @@ fun RuleEditorSheet(
                     .padding(bottom = 16.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = { requestDismiss() }) {
                     Text(stringResource(R.string.action_cancel))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
-                    onClick = {
-                        // Also capture any typed-but-uncommitted custom email
-                        if (!useGlobalRecipients && customEmailInput.isNotBlank()) {
-                            tryAddCustomEmail()
-                            if (emailError != null) return@Button
-                        }
-                        val trimmedName = name.trim()
-                        if (trimmedName.isEmpty()) {
-                            formError = "Enter a name for this rule."
-                            return@Button
-                        }
-                        if (matchMode != MatchMode.FORWARD_ALL && keywords.trim().isEmpty()) {
-                            formError = "Enter at least one keyword or text string."
-                            return@Button
-                        }
-                        if (!useGlobalRecipients && customEmails.isEmpty()) {
-                            formError = "Add at least one custom receiver email address."
-                            return@Button
-                        }
-                        onSave(
-                            ForwardingRuleEntity(
-                                id = existingRule?.id ?: 0L,
-                                name = trimmedName,
-                                matchMode = matchMode.name,
-                                keywords = if (matchMode == MatchMode.FORWARD_ALL) "" else keywords.trim(),
-                                caseSensitive = caseSensitive,
-                                senderFilter = senderFilter.trim(),
-                                subjectTemplate = subjectTemplate.trim()
-                                    .ifEmpty { defaultTemplate?.subjectTemplate ?: RuleMatcher.DefaultSubjectTemplate },
-                                bodyTemplate = bodyTemplate.trim(),
-                                useGlobalRecipients = useGlobalRecipients,
-                                customRecipientsCsv = customEmails.joinToString(", "),
-                                enabled = existingRule?.enabled ?: true,
-                                createdAt = existingRule?.createdAt ?: System.currentTimeMillis(),
-                            ),
-                        )
-                    },
+                    onClick = { trySaveRule() },
                     modifier = Modifier.testTag("save_rule_button"),
                 ) {
                     Text(stringResource(R.string.action_save))
                 }
             }
         }
+    }
+
+    if (showDiscardDialog) {
+        UnsavedChangesDialog(
+            title = "Exit without saving rule?",
+            message = "You have unsaved rule changes. Save them before closing or keep editing?",
+            onKeepEditing = { showDiscardDialog = false },
+            onDiscard = {
+                showDiscardDialog = false
+                onDismiss()
+            },
+            onSave = {
+                showDiscardDialog = false
+                trySaveRule()
+            },
+        )
     }
 }

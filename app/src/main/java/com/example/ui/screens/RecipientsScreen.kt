@@ -63,12 +63,17 @@ fun RecipientsScreen(
     onAddRecipient: (email: String, label: String, onResult: (Result<Long>) -> Unit) -> Unit,
     onToggleRecipient: (Long, Boolean) -> Unit,
     onDeleteRecipient: (RecipientEntity) -> Unit,
+    onUnsavedChangesChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var emailInput by remember { mutableStateOf("") }
     var labelInput by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var recipientToDelete by remember { mutableStateOf<RecipientEntity?>(null) }
+
+    androidx.compose.runtime.LaunchedEffect(emailInput, labelInput) {
+        onUnsavedChangesChanged(emailInput.isNotBlank() || labelInput.isNotBlank())
+    }
 
     fun submitEmail() {
         val parsed = EmailValidator.parseEmailList(emailInput)
